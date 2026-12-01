@@ -10,6 +10,7 @@ typedef struct {
     long long bloquesDatos;
     long long bloquesIndice;
     long long *bloques;
+
 } Archivo;
 
 //random
@@ -74,6 +75,8 @@ int main(void)
     int cantidadArchivos = 0;
     int proximoId = 1;
     int segundos = 0;
+    long long consultas = 0;
+    long long totalAccesos = 0;
     srand(time(NULL));
 
     while (1) {
@@ -144,7 +147,9 @@ int main(void)
                 }
 
                 printf("Archivo %d: byte logico %lld, bloque fisico %lld, accesos %lld\n",
-                 archivos[elegido].id, posicion, bloqueFisico, accesos);
+                archivos[elegido].id, posicion, bloqueFisico, accesos);
+                consultas++;
+                totalAccesos += accesos;
             }
         }
         if (segundos % 2 != 0) {
@@ -222,6 +227,23 @@ int main(void)
         proximoId++;
         mostrarFragmentacion(disco, totalBloques);
     }
+    long long ocupados = 0;
+    for (long long i = 0; i < totalBloques; i++) {
+        ocupados += disco[i];
+    }
+
+    double promedio = 0;
+    if (consultas > 0) {
+        promedio = (double)totalAccesos / consultas;
+    }
+
+    printf("\nEstadisticas finales\n");
+    printf("Disco utilizado: %lld de %lld KB (%.2f%%)\n",
+           ocupados * bloqueKB, discoKB, 100.0 * ocupados * bloqueKB / discoKB);
+    printf("Archivos creados: %d\n", proximoId - 1);
+    printf("Archivos eliminados: %d\n", proximoId - 1 - cantidadArchivos);
+    mostrarFragmentacion(disco, totalBloques);
+    printf("Promedio de accesos: %.2f\n", promedio);
 
     for (int i = 0; i < cantidadArchivos; i++) {
       free(archivos[i].bloques);
@@ -231,3 +253,4 @@ int main(void)
     free(disco);
 
     return 0;
+}
